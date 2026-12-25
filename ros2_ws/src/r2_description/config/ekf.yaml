@@ -1,0 +1,43 @@
+ekf_filter_node:
+  ros__parameters:
+
+    use_sim_time: true
+
+    frequency: 50.0
+
+    two_d_mode: true
+
+    # odom->base_link already comes from the Gazebo DiffDrive plugin (bridged /tf).
+    # Two publishers for the same transform make the robot jump in RViz.
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    odom0: /odom
+
+    odom0_config: [
+      false, false, false,
+      false, false, false,
+      true,  false, false,
+      false, false, false,
+      false, false, false
+     ]
+
+    imu0: /imu/data
+
+    imu0_config: [
+      false, false, false,
+      false, false, true,
+      false, false, false,
+      false, false, true,
+      false, false, false
+    ]
+
+    imu0_differential: false
+    # robot is spawned with yaw 3.14 but /odom starts at yaw 0 -> use IMU yaw RELATIVE to its
+    # first sample, otherwise the EKF sees a 180 degree disagreement between odom and IMU.
+    imu0_relative: true
+    imu0_remove_gravitational_acceleration: true

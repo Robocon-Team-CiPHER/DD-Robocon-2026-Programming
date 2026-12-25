@@ -1,0 +1,103 @@
+# r2_controllers.yaml
+# ---------------------------------------------------------------------------
+# ros2_control config for the R2 step-up / step-down legs.
+# Loaded by the gz_ros2_control plugin that is declared at the bottom of
+# urdf/r2.urdf  ( <parameters>$(find r2_description)/config/r2_controllers.yaml )
+#
+# Command the legs by hand (without the teleop) to test:
+#   ros2 topic pub --once /stepper_controller/commands \
+#       std_msgs/msg/Float64MultiArray "{data: [0.1, 0.1]}"
+#                                                 ^front ^back   (metres, 0.0 .. 0.2)
+# ---------------------------------------------------------------------------
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100          # Hz
+    use_sim_time: true
+
+    # publishes /joint_states
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # takes a Float64MultiArray on /stepper_controller/commands
+    stepper_controller:
+      type: position_controllers/JointGroupPositionController
+      
+    vertical_expandable_controller:
+      type: position_controllers/JointGroupPositionController
+
+    vertical_gantry_controller:
+      type: position_controllers/JointGroupPositionController
+      
+    spearhead_gripper_controller:
+      type: position_controllers/JointGroupPositionController
+
+    kfs_gripper_controller:
+      type: position_controllers/JointGroupPositionController
+      
+    horizontal_gantry_controller:
+      type: position_controllers/JointGroupPositionController
+ 
+    # 360-degree spin of the spearhead body (horizontal_tubing_Revolute-23)
+    spearhead_rotation_controller:
+      type: position_controllers/JointGroupPositionController
+      
+     
+
+
+stepper_controller:
+  ros__parameters:
+    # ORDER MATTERS: data[0] -> front leg, data[1] -> back leg.
+    # scripts/step_teleop.py publishes in exactly this order.
+    joints:
+      - base_link_front_link
+      - base_link_back_link
+      
+vertical_expandable_controller:
+  ros__parameters:
+
+    joints:
+      - base_link_v_expandable_r
+      - base_link_v_expandable_l
+
+    interface_name: position
+
+vertical_gantry_controller:
+  ros__parameters:
+
+    joints:
+      - v_expandable_r_v_gantry_r
+      - v_expandable_l_v_gantry_l
+
+    interface_name: position
+    
+kfs_gripper_controller:
+  ros__parameters:
+  
+    joints:
+      - kfs_gripper_link_kfs_finger_grip
+    interface_name: position
+    
+    
+spearhead_gripper_controller:
+  ros__parameters:
+    joints:
+      - spearhead_body_spearhead_finger_r_grip
+      - spearhead_body_spearhead_finger_l_grip
+
+    interface_name: position
+    
+horizontal_gantry_controller:
+  ros__parameters:
+    joints:
+      - h_expandable_r_h_gantry_r
+      - h_expandable_l_h_gantry_l
+ 
+    interface_name: position
+ 
+spearhead_rotation_controller:
+  ros__parameters:
+    joints:
+      - horizontal_tubing_Revolute-23
+ 
+    interface_name: position

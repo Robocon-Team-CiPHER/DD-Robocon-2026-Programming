@@ -1,107 +1,73 @@
+import os
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
-from launch.launch_description_sources import PythonLaunchDescriptionSource
-
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-from launch.substitutions import Command
-from launch_ros.parameter_descriptions import ParameterValue
-
-from ament_index_python.packages import get_package_share_directory
-
-import os
-
-
 def generate_launch_description():
+    pkg_name = 'r2_description'
 
-    # =========================
-    # PACKAGE PATH
-    # =========================
-
-    pkg_path = get_package_share_directory('r2_description')
-
-    # =========================
-    # XACRO FILE
-    # =========================
-
-    xacro_file = os.path.join(
-        pkg_path,
+   
+    default_model_path = os.path.join(
+        get_package_share_directory(pkg_name),
         'urdf',
-        'r2.xacro'
+        'r2.urdf'
     )
 
-    # =========================
-    # RVIZ CONFIG
-    # =========================
-
-    rviz_config = os.path.join(
-        pkg_path,
+   
+    default_rviz_config_path = os.path.join(
+        get_package_share_directory(pkg_name),
         'rviz',
-        'r2.rviz'
+        'r2_config.rviz'
     )
 
-    # =========================
-    # ROBOT DESCRIPTION
-    # =========================
-
-    robot_description = ParameterValue(
-        Command([
-            'xacro ',
-            xacro_file
-        ]),
-        value_type=str
+   
+    model_arg = DeclareLaunchArgument(
+        name='model',
+        default_value=default_model_path,
+        description='Absolute path to robot URDF file'
     )
 
-    # =========================
-    # ROBOT STATE PUBLISHER
-    # =========================
+    rviz_arg = DeclareLaunchArgument(
+        name='rvizconfig',
+        default_value=default_rviz_config_path,
+        description='Absolute path to RViz config file'
+    )
 
-    robot_state_publisher = Node(
+    
+    with open(default_model_path, 'r') as infp:
+        robot_desc = infp.read()
+
+    
+    robot_state_publisher_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
-
-        parameters=[{
-            'robot_description': robot_description,
-            'use_sim_time': True
-        }],
-
-        output='screen'
-        )
-
-    # =========================
-    # JOINT STATE PUBLISHER
-    # =========================
-
-    joint_state_publisher = Node(
-        package='joint_state_publisher',
-        executable='joint_state_publisher',
-        output='screen'
+        name='robot_state_publisher',
+        output='screen',
+        parameters=[{'robot_description': robot_desc}]
     )
 
-    # =========================
-    # RVIZ2
-    # =========================
+    
+    joint_state_publisher_gui_node = Node(
+        package='joint_state_publisher_gui',
+        executable='joint_state_publisher_gui',
+        name='joint_state_publisher_gui'
+    )
 
-    rviz2 = Node(
+    
+    rviz_node = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=[
-            '-d',
-            rviz_config
-        ],
-        output='screen'
+        name='rviz2',
+        output='screen',
+        arguments=['-d', LaunchConfiguration('rvizconfig')]
     )
 
-    # =========================
-    # LAUNCH DESCRIPTION
-    # =========================
-
     return LaunchDescription([
-
-        robot_state_publisher,
-
-        joint_state_publisher,
-
-        rviz2
-
+        model_arg,
+        rviz_arg,
+        robot_state_publisher_node,
+        joint_state_publisher_gui_node,
+        rviz_node
     ])
